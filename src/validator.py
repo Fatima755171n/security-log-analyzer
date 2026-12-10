@@ -1,7 +1,9 @@
 import ipaddress
+from datetime import datetime
 
 REQUIRED_COLUMNS = ["event_id", "timestamp", "username",
                     "source_ip", "event_type", "status"]
+TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 
 def check_missing(row):
@@ -22,6 +24,16 @@ def check_ip(row):
     return None
 
 
+def check_timestamp(row):
+    """Return an error message if timestamp is not YYYY-MM-DD HH:MM:SS, else None."""
+    value = (row.get("timestamp") or "").strip()
+    try:
+        datetime.strptime(value, TIMESTAMP_FORMAT)
+    except ValueError:
+        return "invalid timestamp: " + value
+    return None
+
+
 if __name__ == "__main__":
     good = {"event_id": "E1", "timestamp": "2026-03-02 08:00:00",
             "username": "ali", "source_ip": "10.0.0.1",
@@ -32,3 +44,7 @@ if __name__ == "__main__":
     print(check_ip(good))
     print(check_ip(dict(good, source_ip="999.1.1.1")))
     print(check_ip(dict(good, source_ip="abc")))
+    print(check_timestamp(good))
+    print(check_timestamp(dict(good, timestamp="not-a-date")))
+    print(check_timestamp(dict(good, timestamp="2026-13-45 08:00:00")))
+    print(check_timestamp(dict(good, timestamp="2026-03-02")))
