@@ -52,21 +52,27 @@ def check_status(row):
     return None
 
 
+def validate_row(row):
+    """Return (event, None) if the row is valid, else (None, reason)."""
+    # A row with more fields than the header
+    if None in row:
+        return None, "too many fields"
+
+    for check in (check_missing, check_ip, check_timestamp,
+                  check_event_type, check_status):
+        error = check(row)
+        if error:
+            return None, error
+
+    event = {c: row[c].strip() for c in REQUIRED_COLUMNS}
+    event["timestamp"] = datetime.strptime(event["timestamp"], TIMESTAMP_FORMAT)
+    return event, None
+
+
 if __name__ == "__main__":
     good = {"event_id": "E1", "timestamp": "2026-03-02 08:00:00",
             "username": "ali", "source_ip": "10.0.0.1",
             "event_type": "login", "status": "success"}
 
-    print(check_missing(good))
-    print(check_missing(dict(good, username="")))
-    print(check_ip(good))
-    print(check_ip(dict(good, source_ip="999.1.1.1")))
-    print(check_ip(dict(good, source_ip="abc")))
-    print(check_timestamp(good))
-    print(check_timestamp(dict(good, timestamp="not-a-date")))
-    print(check_timestamp(dict(good, timestamp="2026-13-45 08:00:00")))
-    print(check_timestamp(dict(good, timestamp="2026-03-02")))
-    print(check_event_type(good))
-    print(check_event_type(dict(good, event_type="hack")))
-    print(check_status(good))
-    print(check_status(dict(good, status="maybe")))
+    print(validate_row(good))
+    print(validate_row(dict(good, status="maybe")))
