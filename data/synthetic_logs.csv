@@ -3,4 +3,9 @@ E001,2026-03-02 08:00:00,ali,10.0.0.11,login,success
 E002,2026-03-02 08:05:12,sara,10.0.0.12,login,success
 E003,2026-03-02 08:10:40,hina,10.0.0.13,login,failure
 E004,2026-03-02 08:10:55,hina,10.0.0.13,login,success
-E005,2026-03-02 09:00:00,ali,10.0.0.11,logout,success
+E005,2026-03-02 09:00:00,ali,10.0.0.11,logout,success 
+E006,not-a-date,sara,10.0.0.12,login,success
+E007,2026-03-02 09:10:00,ali,999.1.1.1,login,failure
+E008,2026-03-02 09:12:00,,10.0.0.14,login,success
+E009,2026-03-02 09:13:00,hina,10.0.0.13,login,maybe
+E010,2026-03-02 09:15:00,usman
