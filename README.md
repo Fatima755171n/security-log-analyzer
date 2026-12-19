@@ -75,3 +75,6 @@ python -m unittest discover tests
 - Python 3 documentation: https://docs.python.org/3/
 - NIST SP 800-61, Computer Security Incident Handling Guide
 - MITRE ATT&CK: https://attack.mitre.org/
+git clone https://github.com/Fatima755171n/security-log-analyzer.git
+cd security-log-analyzer
+python -m src.main --input data/synthetic_logs.csv
