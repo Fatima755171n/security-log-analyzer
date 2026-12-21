@@ -36,3 +36,37 @@ def detect_repeated_failures(events, threshold=5, window_minutes=10):
                 })
                 start = end + 1  # one alert per burst
     return alerts
+
+
+def detect_success_after_failures(events, threshold=3, window_minutes=30):
+    """R2: a successful login after `threshold` or more failures
+    for the same user and IP inside the window before the success.
+
+    `events` must be sorted by time (the parser does this).
+    Returns a list of alert dictionaries (the alert ID is added later).
+    """
+    window = timedelta(minutes=window_minutes)
+    recent = {}  # (user, ip) -> failure times since the last success
+    alerts = []
+    for e in events:
+        if e["event_type"] != "login":
+            continue
+        key = (e["username"], e["source_ip"])
+        if e["status"] == "failure":
+            recent.setdefault(key, []).append(e["timestamp"])
+        elif e["status"] == "success":
+            failures = [t for t in recent.pop(key, [])
+                        if e["timestamp"] - t <= window]
+            if len(failures) >= threshold:
+                when = e["timestamp"].strftime("%Y-%m-%d %H:%M:%S")
+                alerts.append({
+                    "timestamp": e["timestamp"],
+                    "rule_name": "R2 Success after failures",
+                    "severity": "High",
+                    "entity": "%s (%s)" % (e["username"], e["source_ip"]),
+                    "evidence": "%d failed logins for %s from %s within %d minutes "
+                                "before a successful login at %s"
+                                % (len(failures), e["username"],
+                                   e["source_ip"], window_minutes, when),
+                })
+    return alerts
