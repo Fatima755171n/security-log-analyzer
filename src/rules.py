@@ -72,3 +72,55 @@ def detect_success_after_failures(events, threshold=3, window_minutes=30):
                     "event_ids": [f["event_id"] for f in failures] + [e["event_id"]],
                 })
     return alerts
+
+
+def detect_privileged_role_change(events):
+    """R3: a role-change event that grants administrator rights."""
+    alerts = []
+    for e in events:
+        if e["event_type"] == "role_change" and e["status"] == "admin_granted":
+            when = e["timestamp"].strftime("%Y-%m-%d %H:%M:%S")
+            alerts.append({
+                "timestamp": e["timestamp"],
+                "rule_name": "R3 Privileged role change",
+                "severity": "High",
+                "entity": e["username"],
+                "evidence": "administrator rights granted to %s (event from %s) at %s"
+                            % (e["username"], e["source_ip"], when),
+                "event_ids": [e["event_id"]],
+            })
+    return alerts
+
+
+def detect_event_volume(events, threshold=20, window_seconds=60):
+    """R4: `threshold` or more events (of any type) from one IP inside the window.
+
+    One alert is raised per burst.
+    """
+    window = timedelta(seconds=window_seconds)
+
+    by_ip = {}
+    for e in events:
+        by_ip.setdefault(e["source_ip"], []).append(e)
+
+    alerts = []
+    for ip, items in by_ip.items():
+        start = 0
+        for end in range(len(items)):
+            while items[end]["timestamp"] - items[start]["timestamp"] > window:
+                start += 1
+            if end - start + 1 >= threshold:
+                group = items[start:end + 1]
+                first = group[0]["timestamp"].strftime("%Y-%m-%d %H:%M:%S")
+                last = group[-1]["timestamp"].strftime("%Y-%m-%d %H:%M:%S")
+                alerts.append({
+                    "timestamp": group[-1]["timestamp"],
+                    "rule_name": "R4 Unusual event volume",
+                    "severity": "Medium",
+                    "entity": ip,
+                    "evidence": "%d events from %s between %s and %s"
+                                % (len(group), ip, first, last),
+                    "event_ids": [e["event_id"] for e in group],
+                })
+                start = end + 1  # one alert per burst
+    return alerts
