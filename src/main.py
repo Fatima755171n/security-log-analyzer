@@ -6,8 +6,9 @@ from src.parser import load_events
 
 # Add every new detection rule to this list.
 RULES = [rules.detect_repeated_failures,
-         rules.detect_success_after_failures]
-
+         rules.detect_success_after_failures,
+         rules.detect_privileged_role_change,
+         rules.detect_event_volume]
 
 def main(argv=None):
     cli = argparse.ArgumentParser(

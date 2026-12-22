@@ -3,3 +3,6 @@ A0001,2026-03-03 09:02:40,R1 Repeated failed logins,High,10.0.1.10,"5 failed log
 A0002,2026-03-03 12:01:30,R2 Success after failures,High,ahmed (10.0.1.13),3 failed logins for ahmed from 10.0.1.13 within 30 minutes before a successful login at 2026-03-03 12:01:30
 A0003,2026-03-03 14:02:00,R1 Repeated failed logins,Medium,10.0.1.15,5 failed logins from 10.0.1.15 between 2026-03-03 14:00:00 and 2026-03-03 14:02:00; users: omar
 A0004,2026-03-03 14:02:30,R2 Success after failures,High,omar (10.0.1.15),5 failed logins for omar from 10.0.1.15 within 30 minutes before a successful login at 2026-03-03 14:02:30
+A0005,2026-03-04 09:00:00,R3 Privileged role change,High,intern01,administrator rights granted to intern01 (event from 10.0.2.10) at 2026-03-04 09:00:00
+A0006,2026-03-04 09:30:00,R3 Privileged role change,High,clerk02,administrator rights granted to clerk02 (event from 10.0.2.11) at 2026-03-04 09:30:00
+A0007,2026-03-04 11:00:57,R4 Unusual event volume,Medium,10.0.3.10,20 events from 10.0.3.10 between 2026-03-04 11:00:00 and 2026-03-04 11:00:57
