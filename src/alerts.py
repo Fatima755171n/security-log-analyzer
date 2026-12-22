@@ -20,6 +20,7 @@ def build_alerts(raw_alerts):
 def write_alerts(path, alerts):
     """Save alerts to a CSV file with a header row."""
     with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=ALERT_COLUMNS)
+        writer = csv.DictWriter(f, fieldnames=ALERT_COLUMNS,
+                                extrasaction="ignore")
         writer.writeheader()
         writer.writerows(alerts)
