@@ -33,6 +33,7 @@ def detect_repeated_failures(events, threshold=5, window_minutes=10):
                     "entity": ip,
                     "evidence": "%d failed logins from %s between %s and %s; users: %s"
                                 % (len(group), ip, first, last, ", ".join(users)),
+                    "event_ids": [e["event_id"] for e in group],
                 })
                 start = end + 1  # one alert per burst
     return alerts
@@ -46,17 +47,17 @@ def detect_success_after_failures(events, threshold=3, window_minutes=30):
     Returns a list of alert dictionaries (the alert ID is added later).
     """
     window = timedelta(minutes=window_minutes)
-    recent = {}  # (user, ip) -> failure times since the last success
+    recent = {}  # (user, ip) -> failed events since the last success
     alerts = []
     for e in events:
         if e["event_type"] != "login":
             continue
         key = (e["username"], e["source_ip"])
         if e["status"] == "failure":
-            recent.setdefault(key, []).append(e["timestamp"])
+            recent.setdefault(key, []).append(e)
         elif e["status"] == "success":
-            failures = [t for t in recent.pop(key, [])
-                        if e["timestamp"] - t <= window]
+            failures = [f for f in recent.pop(key, [])
+                        if e["timestamp"] - f["timestamp"] <= window]
             if len(failures) >= threshold:
                 when = e["timestamp"].strftime("%Y-%m-%d %H:%M:%S")
                 alerts.append({
@@ -68,5 +69,6 @@ def detect_success_after_failures(events, threshold=3, window_minutes=30):
                                 "before a successful login at %s"
                                 % (len(failures), e["username"],
                                    e["source_ip"], window_minutes, when),
+                    "event_ids": [f["event_id"] for f in failures] + [e["event_id"]],
                 })
     return alerts

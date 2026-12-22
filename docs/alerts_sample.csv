@@ -1,1 +1,5 @@
 alert_id,timestamp,rule_name,severity,entity,evidence
+A0001,2026-03-03 09:02:40,R1 Repeated failed logins,High,10.0.1.10,"5 failed logins from 10.0.1.10 between 2026-03-03 09:00:00 and 2026-03-03 09:02:40; users: guest01, guest02, guest03"
+A0002,2026-03-03 12:01:30,R2 Success after failures,High,ahmed (10.0.1.13),3 failed logins for ahmed from 10.0.1.13 within 30 minutes before a successful login at 2026-03-03 12:01:30
+A0003,2026-03-03 14:02:00,R1 Repeated failed logins,Medium,10.0.1.15,5 failed logins from 10.0.1.15 between 2026-03-03 14:00:00 and 2026-03-03 14:02:00; users: omar
+A0004,2026-03-03 14:02:30,R2 Success after failures,High,omar (10.0.1.15),5 failed logins for omar from 10.0.1.15 within 30 minutes before a successful login at 2026-03-03 14:02:30
