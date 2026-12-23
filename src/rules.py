@@ -124,3 +124,4 @@ def detect_event_volume(events, threshold=20, window_seconds=60):
                 })
                 start = end + 1  # one alert per burst
     return alerts
+    
