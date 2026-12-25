@@ -1,0 +1,4 @@
+rows,valid_events,rejected_rows,median_seconds,repeats
+1000,1000,0,0.0379,5
+10000,10000,0,0.3962,5
+100000,100000,0,3.3469,5
